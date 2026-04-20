@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Booking Engine</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <main class="page-shell">
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Flight Booking & Seat Allocation Engine</p>
+                <h1>Validate bookings, allocate seats, create reports, and send e-ticket PDFs.</h1>
+                <p class="hero-copy">The app reads the provided flight and booking CSV files, rejects invalid records, confirms available seats, waitlists over-capacity requests, and creates downloadable CSV/PDF outputs.</p>
+            </div>
+            <form action="{{ url_for('process_reports') }}" method="post">
+                <button class="primary-button" type="submit">Generate Reports</button>
+            </form>
+        </section>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-list">
+                    {% for message in messages %}
+                        <div class="flash">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="cards-grid">
+            <article class="metric-card">
+                <span>Total Bookings</span>
+                <strong>{{ bookings|length }}</strong>
+            </article>
+            <article class="metric-card">
+                <span>Confirmed</span>
+                <strong>{{ bookings|selectattr("status", "equalto", "CONFIRMED")|list|length }}</strong>
+            </article>
+            <article class="metric-card">
+                <span>Waitlist</span>
+                <strong>{{ bookings|selectattr("status", "equalto", "WAITLIST")|list|length }}</strong>
+            </article>
+            <article class="metric-card">
+                <span>Rejected</span>
+                <strong>{{ bookings|selectattr("status", "equalto", "REJECTED")|list|length }}</strong>
+            </article>
+        </section>
+
+        <section class="panel two-column">
+            <div>
+                <h2>Download Reports</h2>
+                <p>Both CSV reports are generated from the latest booking allocation run.</p>
+                <div class="button-row">
+                    <a class="secondary-button" href="{{ url_for('download_report', report_name='booking_status_report.csv') }}">booking_status_report.csv</a>
+                    <a class="secondary-button" href="{{ url_for('download_report', report_name='flight_seat_summary.csv') }}">flight_seat_summary.csv</a>
+                </div>
+            </div>
+            <form class="email-form" action="{{ url_for('send_ticket') }}" method="post">
+                <h2>Email E-Ticket PDF</h2>
+                <label for="booking_id">Confirmed Booking</label>
+                <select id="booking_id" name="booking_id" required>
+                    <option value="">Choose booking</option>
+                    {% for booking in confirmed %}
+                        <option value="{{ booking.booking_id }}">{{ booking.booking_id }} — {{ booking.user_id }} — Seat {{ booking.seat_numbers }}</option>
+                    {% endfor %}
+                </select>
+                <label for="receiver_email">Receiver Email</label>
+                <input id="receiver_email" name="receiver_email" type="email" placeholder="receiver@example.com" required>
+                <button class="primary-button" type="submit">Send Ticket PDF</button>
+                {% if not email_ready %}
+                    <p class="hint">PDF download works now. Real email sending needs SMTP settings added to the environment.</p>
+                {% endif %}
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="section-heading">
+                <h2>Booking Status Report</h2>
+                <input id="bookingSearch" type="search" placeholder="Search booking, user, flight, status">
+            </div>
+            <div class="table-wrap">
+                <table id="bookingTable">
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>User</th>
+                            <th>Flight</th>
+                            <th>Route</th>
+                            <th>Seats</th>
+                            <th>Seat No.</th>
+                            <th>Status</th>
+                            <th>Reason</th>
+                            <th>Ticket</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                            <tr>
+                                <td>{{ booking.booking_id }}</td>
+                                <td>{{ booking.user_id }}</td>
+                                <td>{{ booking.flight_id }}</td>
+                                <td>{{ booking.source }} → {{ booking.destination }}</td>
+                                <td>{{ booking.seats_booked }}</td>
+                                <td>{{ booking.seat_numbers or "-" }}</td>
+                                <td><span class="status {{ booking.status|lower }}">{{ booking.status }}</span></td>
+                                <td>{{ booking.reason }}</td>
+                                <td>
+                                    {% if booking.status == "CONFIRMED" %}
+                                        <a href="{{ url_for('download_ticket', booking_id=booking.booking_id) }}">PDF</a>
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Flight Seat Summary</h2>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Flight</th>
+                            <th>Airline</th>
+                            <th>Route</th>
+                            <th>Capacity</th>
+                            <th>Confirmed</th>
+                            <th>Waitlisted</th>
+                            <th>Remaining</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for flight in flights %}
+                            <tr>
+                                <td>{{ flight.flight_id }}</td>
+                                <td>{{ flight.airline }}</td>
+                                <td>{{ flight.source }} → {{ flight.destination }}</td>
+                                <td>{{ flight.seat_capacity }}</td>
+                                <td>{{ flight.confirmed_seats }}</td>
+                                <td>{{ flight.waitlisted_seats }}</td>
+                                <td>{{ flight.remaining_seats }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+flight_id,airline,source,destination,seat_capacity,confirmed_seats,waitlisted_seats,remaining_seats
+F001,AirIndia,Delhi,Mumbai,180,2,200,178
+F002,Indigo,Hyderabad,Bangalore,120,1,0,119
+F003,SpiceJet,Chennai,Delhi,150,4,0,146
+F004,Vistara,Mumbai,Kolkata,200,6,0,194
+F005,AirAsia,Bangalore,Goa,90,0,0,90

@@ -1,0 +1,11 @@
+booking_id,flight_id,user_id,seats_booked,booking_date,airline,source,destination,seat_capacity,available_before_booking,remaining_seats,seat_numbers,status,reason
+B001,F001,U001,2,2024-11-01,AirIndia,Delhi,Mumbai,180,180,178,"1A, 1B",CONFIRMED,Seats confirmed
+B002,F002,U002,1,2024-11-01,Indigo,Hyderabad,Bangalore,120,120,119,1A,CONFIRMED,Seats confirmed
+B003,F003,U003,3,2024-11-02,SpiceJet,Chennai,Delhi,150,150,147,"1A, 1B, 1C",CONFIRMED,Seats confirmed
+B004,F001,U004,200,2024-11-02,AirIndia,Delhi,Mumbai,180,178,178,,WAITLIST,Requested seats exceed availability
+B005,F004,U005,2,2024-11-03,Vistara,Mumbai,Kolkata,200,200,198,"1A, 1B",CONFIRMED,Seats confirmed
+B006,F005,U006,-1,2024-11-03,AirAsia,Bangalore,Goa,90,,,,REJECTED,Seats booked must be greater than zero
+B007,F006,U007,1,2024-11-04,,,,,,,,REJECTED,Flight does not exist
+B008,F002,U008,2,invalid_date,Indigo,Hyderabad,Bangalore,120,,,,REJECTED,Booking date is invalid
+B009,F003,U009,1,2024-11-05,SpiceJet,Chennai,Delhi,150,147,146,1D,CONFIRMED,Seats confirmed
+B010,F004,U010,4,2024-11-05,Vistara,Mumbai,Kolkata,200,198,194,"1C, 1D, 1E, 1F",CONFIRMED,Seats confirmed
